@@ -146,6 +146,11 @@
             android:exported="false"
             android:label="@string/clear_speaker_title" />
 
+        <service
+            android:name=".display.ColorService"
+            android:exported="false"
+            android:permission="ColorService" />
+
         <activity
             android:name=".display.DisplaySettingsActivity"
             android:label="@string/display_settings_title"
