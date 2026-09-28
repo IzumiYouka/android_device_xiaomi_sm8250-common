@@ -150,5 +150,9 @@
         <item>sound</item>
         <item>clear speaker</item>
         <item>speaker</item>
+        <item>vpp</item>
+        <item>memc</item>
+        <item>hdr</item>
+        <item>picture engine</item>
     </string-array>
 </resources>

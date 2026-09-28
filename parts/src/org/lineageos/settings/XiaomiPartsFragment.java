@@ -31,6 +31,7 @@ import org.lineageos.settings.refreshrate.RefreshActivity;
 import org.lineageos.settings.speaker.ClearSpeakerActivity;
 import org.lineageos.settings.thermal.ThermalActivity;
 import org.lineageos.settings.touchsampling.TouchSamplingSettingsActivity;
+import org.lineageos.settings.vpp.VppSettingsActivity;
 
 /**
  * Single entry point for device specific settings, injected once into the Settings' System
@@ -48,6 +49,7 @@ public class XiaomiPartsFragment extends PreferenceFragment {
         link("xiaomi_display", DisplaySettingsActivity.class);
         link("xiaomi_htsr", TouchSamplingSettingsActivity.class);
         link("xiaomi_refresh", RefreshActivity.class);
+        link("xiaomi_vpp", VppSettingsActivity.class);
         link("xiaomi_dirac", DiracActivity.class);
         link("xiaomi_clear_speaker", ClearSpeakerActivity.class);
 
