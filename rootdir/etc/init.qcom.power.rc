@@ -69,7 +69,7 @@ on property:sys.boot_completed=1
     # Enable UFS powersaving
     write /sys/devices/platform/soc/${ro.boot.bootdevice}/clkgate_enable 1
 
-on property:init.svc.recovery=running
+on init && property:ro.bootmode=recovery
     trigger enable-low-power
 
 on early-init
