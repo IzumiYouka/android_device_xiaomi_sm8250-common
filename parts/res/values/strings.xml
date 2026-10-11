@@ -15,6 +15,11 @@
      limitations under the License.
 -->
 <resources>
+    <!-- Xiaomi Settings -->
+    <string name="app_title">Xiaomi Settings</string>
+    <string name="display_category_title">Display</string>
+    <string name="sound_category_title">Audio</string>
+
     <!-- Thermal Profiles -->
     <string name="thermal_title">Thermal Profiles</string>
     <string name="thermal_summary">Adjust per-app thermal profiles for optimum performance</string>
