@@ -16,20 +16,19 @@
 
 package org.lineageos.settings.thermal;
 
-import android.app.ActivityManager;
 import android.app.ActivityTaskManager;
 import android.app.ActivityTaskManager.RootTaskInfo;
 import android.app.IActivityTaskManager;
-import android.app.TaskStackListener;
 import android.app.Service;
 import android.app.TaskStackListener;
 import android.content.BroadcastReceiver;
-import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
 import android.content.IntentFilter;
 import android.content.res.Configuration;
+import android.os.Handler;
 import android.os.IBinder;
+import android.os.Looper;
 import android.os.RemoteException;
 import android.util.Log;
 
@@ -38,37 +37,82 @@ public class ThermalService extends Service {
     private static final String TAG = "ThermalService";
     private static final boolean DEBUG = false;
 
-    private String mPreviousApp;
+    private boolean mScreenOn = true;
+    private String mCurrentApp = "";
     private ThermalUtils mThermalUtils;
 
     private IActivityTaskManager mActivityTaskManager;
+    private boolean mReceiverRegistered;
+    private final Handler mHandler = new Handler(Looper.getMainLooper());
+    private boolean mDestroyed;
 
-    private BroadcastReceiver mIntentReceiver = new BroadcastReceiver() {
+    private final BroadcastReceiver mIntentReceiver = new BroadcastReceiver() {
         @Override
         public void onReceive(Context context, Intent intent) {
-            mPreviousApp = "";
-            mThermalUtils.setDefaultThermalProfile();
-            mThermalUtils.resetTouchModes();
+            switch (intent.getAction()) {
+                case Intent.ACTION_SCREEN_OFF:
+                    mScreenOn = false;
+                    setThermalProfile();
+                    break;
+                case Intent.ACTION_SCREEN_ON:
+                    mScreenOn = true;
+                    setThermalProfile();
+                    break;
+            }
+            if (mThermalUtils != null) {
+                mThermalUtils.resetTouchModes();
+            }
         }
     };
 
     @Override
     public void onCreate() {
+        super.onCreate();
         if (DEBUG) Log.d(TAG, "Creating service");
+        if (!ThermalUtils.isServiceEnabled(this)) {
+            stopSelf();
+            return;
+        }
+        mThermalUtils = new ThermalUtils(this);
         try {
             mActivityTaskManager = ActivityTaskManager.getService();
             mActivityTaskManager.registerTaskStackListener(mTaskListener);
         } catch (RemoteException e) {
             // Do nothing
         }
-        mThermalUtils = new ThermalUtils(this);
         registerReceiver();
-        super.onCreate();
+    }
+
+    @Override
+    public void onDestroy() {
+        mDestroyed = true;
+        mHandler.removeCallbacksAndMessages(null);
+        if (mReceiverRegistered) {
+            unregisterReceiver(mIntentReceiver);
+            mReceiverRegistered = false;
+        }
+        if (mActivityTaskManager != null) {
+            try {
+                mActivityTaskManager.unregisterTaskStackListener(mTaskListener);
+            } catch (RemoteException e) {
+                // Do nothing
+            }
+        }
+        if (mThermalUtils != null) {
+            mThermalUtils.setDefaultThermalProfile();
+            mThermalUtils.resetTouchModes();
+        }
+        super.onDestroy();
     }
 
     @Override
     public int onStartCommand(Intent intent, int flags, int startId) {
         if (DEBUG) Log.d(TAG, "Starting service");
+        if (!ThermalUtils.isServiceEnabled(this)) {
+            stopSelf(startId);
+            return START_NOT_STICKY;
+        }
+        updateForegroundApp();
         return START_STICKY;
     }
 
@@ -80,7 +124,9 @@ public class ThermalService extends Service {
     @Override
     public void onConfigurationChanged(Configuration newConfig) {
         super.onConfigurationChanged(newConfig);
-        mThermalUtils.updateTouchRotation();
+        if (mThermalUtils != null) {
+            mThermalUtils.updateTouchRotation();
+        }
     }
 
     private void registerReceiver() {
@@ -88,23 +134,42 @@ public class ThermalService extends Service {
         filter.addAction(Intent.ACTION_SCREEN_OFF);
         filter.addAction(Intent.ACTION_SCREEN_ON);
         this.registerReceiver(mIntentReceiver, filter);
+        mReceiverRegistered = true;
+    }
+
+    private void setThermalProfile() {
+        if (mDestroyed || mThermalUtils == null) {
+            return;
+        }
+        if (mScreenOn) {
+            mThermalUtils.setThermalProfile(mCurrentApp);
+        } else {
+            mThermalUtils.setDefaultThermalProfile();
+        }
     }
 
     private final TaskStackListener mTaskListener = new TaskStackListener() {
         @Override
         public void onTaskStackChanged() {
-            try {
-                final RootTaskInfo info = mActivityTaskManager.getFocusedRootTaskInfo();
-                if (info == null || info.topActivity == null) {
-                    return;
-                }
-
-                String foregroundApp = info.topActivity.getPackageName();
-                if (!foregroundApp.equals(mPreviousApp)) {
-                    mThermalUtils.setThermalProfile(foregroundApp);
-                    mPreviousApp = foregroundApp;
-                }
-            } catch (Exception e) {}
+            mHandler.post(ThermalService.this::updateForegroundApp);
         }
     };
+
+    private void updateForegroundApp() {
+        if (mDestroyed || mActivityTaskManager == null || mThermalUtils == null) {
+            return;
+        }
+        try {
+            RootTaskInfo info = mActivityTaskManager.getFocusedRootTaskInfo();
+            if (info != null && info.topActivity != null) {
+                final String foregroundApp = info.topActivity.getPackageName();
+                if (!foregroundApp.equals(mCurrentApp)) {
+                    mCurrentApp = foregroundApp;
+                    setThermalProfile();
+                }
+            }
+        } catch (RemoteException e) {
+            Log.w(TAG, "Unable to get foreground app", e);
+        }
+    }
 }

@@ -18,6 +18,9 @@
     <!-- Thermal Profiles -->
     <string name="thermal_title">Thermal Profiles</string>
     <string name="thermal_summary">Adjust per-app thermal profiles for optimum performance</string>
+    <string name="thermal_enable_title">Use thermal profiles</string>
+    <string name="thermal_enable_summary">Per-app thermal profile configuration</string>
+    <string name="thermal_disabled_summary">All apps use the default profile. Saved profiles resume when enabled.</string>
     <string name="thermal_default">Default</string>
     <string name="thermal_benchmark">Benchmark</string>
     <string name="thermal_browser">Browser</string>
@@ -25,6 +28,10 @@
     <string name="thermal_dialer">Dialer</string>
     <string name="thermal_gaming">Gaming</string>
     <string name="thermal_streaming">Streaming</string>
+
+    <!-- Shared app-list controls -->
+    <string name="search_apps_hint">Search apps</string>
+    <string name="clear_search">Clear search</string>
 
     <!-- Refresh Rate Settings -->
     <string name="refresh_rate_tile_title">Refresh Rate</string>
