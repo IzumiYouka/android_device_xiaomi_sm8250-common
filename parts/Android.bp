@@ -18,7 +18,6 @@ android_app {
         "androidx.recyclerview_recyclerview",
         "org.lineageos.settings.resources",
         "SettingsLibSettingsTheme",
-        "vendor.xiaomi.hardware.motor-V1.0-java",
     ],
 
     optimize: {
