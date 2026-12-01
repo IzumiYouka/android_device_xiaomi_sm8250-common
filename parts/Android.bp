@@ -18,6 +18,8 @@ android_app {
         "androidx.recyclerview_recyclerview",
         "org.lineageos.settings.resources",
         "SettingsLibSettingsTheme",
+        "SettingsLib",
+        "//hardware/xiaomi:vendor.xiaomi.hardware.touchfeature-V1.0-java",
     ],
 
     optimize: {
