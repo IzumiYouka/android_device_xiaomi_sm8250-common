@@ -135,6 +135,9 @@ on boot
     chown system system /sys/devices/platform/soc/soc:qcom,dsi-display-primary/hbm
     chmod 0660 /sys/devices/platform/soc/soc:qcom,dsi-display-primary/hbm
 
+    # Allow system apps to set panel brightness to max (HBM)
+    chown system system /sys/class/backlight/panel0-backlight/brightness
+
     chown system system /sys/class/touch/touch_dev/palm_sensor
     chown system system /sys/class/touch/touch_dev/partial_diff_data
 
